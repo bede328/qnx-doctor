@@ -1,0 +1,36 @@
+qnx-doctor 1.0.0 — analyzing /home/hatch/workspace/qnx-doctor/fixtures/broken
+
+QNX APIs found (3 call sites): ChannelCreate, ConnectAttach, MsgSend
+
+[ERROR] QD002 bad.c:10 — Blocking call printf() inside interrupt handler my_isr_handler(): ISR context must not block, allocate, or do I/O.
+        fix: Return a sigevent (SIGEV_PULSE_INIT) and do the work in a thread woken by InterruptWait().
+[ERROR] QD002 bad.c:11 — Blocking call malloc() inside interrupt handler my_isr_handler(): ISR context must not block, allocate, or do I/O.
+        fix: Return a sigevent (SIGEV_PULSE_INIT) and do the work in a thread woken by InterruptWait().
+[ERROR] QD001 bad.c:17 — Mutex initialized without a priority protocol: a low-priority holder can block a high-priority thread (priority inversion) on QNX.
+        fix: Set pthread_mutexattr_setprotocol(&attr, PTHREAD_PRIO_INHERIT) before pthread_mutex_init, or use a QNX sync mutex (SyncMutexLock).
+[ERROR] QD005 bad.c:24 — Infinite loop with no blocking call: this busy-waits and starves lower-priority threads on QNX.
+        fix: Block on MsgReceive()/InterruptWait(), or at minimum sched_yield() / delay().
+[ERROR] QD006 image.build:1 — mkifs image build file has no 'procnto' entry; the image will not boot to a usable QNX system.
+        fix: Add procnto (and its dependencies) to the image, e.g. via [type=link] or a plain file entry.
+[ERROR] QD006 image.build:1 — mkifs image build file has no 'libc.so' entry; the image will not boot to a usable QNX system.
+        fix: Add libc.so (and its dependencies) to the image, e.g. via [type=link] or a plain file entry.
+[ERROR] QD006 image.build:1 — mkifs image build file has no 'libm.so' entry; the image will not boot to a usable QNX system.
+        fix: Add libm.so (and its dependencies) to the image, e.g. via [type=link] or a plain file entry.
+[WARNING] QD007 . — No LICENSE file at repository root (required for the QNX hackathon and for reuse).
+        fix: Add an open-source LICENSE (e.g. MIT) at the root.
+[WARNING] QD007 . — No README at repository root.
+        fix: Add a README with build/run instructions.
+[WARNING] QD003 bad.c:1 — File uses QNX real-time IPC but never sets an explicit thread priority; default priority makes scheduling analysis impossible.
+        fix: Call pthread_setschedparam() with a deliberate priority (QNX range 1-255; typical application band 10-30).
+[WARNING] QD003 bad.c:19 — sched_priority=200 is in the system/driver band (>63); application threads there can starve system services.
+        fix: Keep application priorities in the 10-30 band unless this is a driver.
+[WARNING] QD004 bad.c:23 — MsgSend() with no TimerTimeout() anywhere in this file: if the server dies or never replies, this thread blocks forever (deadlock).
+        fix: Arm TimerTimeout(CLOCK_REALTIME, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY, ...) before MsgSend, or use MsgSendPulse for fire-and-forget notifications.
+[WARNING] QD005 bad.c:25 — malloc() inside an infinite loop: allocation latency is unbounded and fragments the heap in a real-time path.
+        fix: Allocate once before the loop, or use a fixed pool / typed memory (shm_open with SHMCTL_ flags).
+[WARNING] QD006 image.build:1 — Image has no console/block device driver (devc-*/devb-*); no console output or storage at boot.
+        fix: Add devc-con (or your board's devc-*) and a devb-* driver if you need a filesystem.
+[WARNING] QD006 image.build:4 — Image entry with perms=777: world-writable files in a boot image are a security and safety hazard.
+        fix: Tighten to perms=755 (executables) or 644 (data).
+
+Summary: 7 error(s), 8 warning(s), 0 info.

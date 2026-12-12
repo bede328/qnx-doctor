@@ -1,0 +1,7 @@
+qnx-doctor 1.0.0 — analyzing /home/hatch/workspace/qnx-doctor/fixtures/safe
+
+QNX APIs found (8 call sites): ChannelCreate, ConnectAttach, MsgReceive, MsgReply, MsgSend, TimerTimeout, pthread_mutexattr_setprotocol, pthread_setschedparam
+
+✓ No findings. This QNX project looks ready.
+
+Summary: 0 error(s), 0 warning(s), 0 info.

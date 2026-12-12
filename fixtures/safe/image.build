@@ -1,0 +1,11 @@
+[virtual=x86_64,bios +compress] .bootstrap = {
+    startup-x86
+    PATH=/proc/boot procnto
+}
+[+script] .script = {
+    devc-con -e &
+    reopen /dev/con1
+    [+session] sh &
+}
+libc.so
+libm.so

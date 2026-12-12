@@ -1,0 +1,4 @@
+[virtual=x86_64,bios] .bootstrap = {
+    startup-x86
+}
+[perms=777] /etc/config = config.txt
